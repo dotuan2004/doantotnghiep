@@ -49,6 +49,7 @@ public class GeminiAiService {
             JsonNode root = objectMapper.readTree(res.getBody());
             return root.path("candidates").get(0).path("content").path("parts").get(0).path("text").asText();
         } catch (Exception e) {
+            System.out.println("Gemini call failed: " + e);
             return null;
         }
     }
