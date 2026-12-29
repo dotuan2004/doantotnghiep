@@ -21,7 +21,7 @@ public class GeminiAiService {
 
     @Value("${gemini.api-key:}")
     private String apiKey;
-    @Value("${gemini.model:gemini-2.0-flash}")
+    @Value("${gemini.model:gemini-3.8-flash}")
     private String model;
 
     public GeminiAiService(ProductOptionRepository productOptionRepository) {
@@ -40,6 +40,7 @@ public class GeminiAiService {
 
     private String callGemini(String prompt) {
         if (apiKey == null || apiKey.isBlank()) return null;
+        for (int attempt = 0; attempt < 3; attempt++) {
         try {
             String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + apiKey;
             Map<String, Object> body = Map.of("contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))));
@@ -50,8 +51,10 @@ public class GeminiAiService {
             return root.path("candidates").get(0).path("content").path("parts").get(0).path("text").asText();
         } catch (Exception e) {
             System.out.println("Gemini call failed: " + e);
-            return null;
+            try { Thread.sleep(2000); } catch (InterruptedException ignored) {}
         }
+        }
+        return null;
     }
 
     public Map<String, Object> chat(String message) {
