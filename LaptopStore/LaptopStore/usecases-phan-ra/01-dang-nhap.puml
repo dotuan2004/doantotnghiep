@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Khách vãng lai" as Guest
+
+rectangle "Use Case: Đăng nhập" {
+  usecase "Mở form đăng nhập" as UC_OpenLoginForm
+  usecase "Nhập tài khoản và mật khẩu" as UC_InputCredential
+  usecase "Gửi yêu cầu đăng nhập" as UC_SubmitLogin
+  usecase "Xác thực thông tin" as UC_ValidateLogin
+  usecase "Trả JWT token" as UC_ReturnToken
+  usecase "Thông báo lỗi đăng nhập" as UC_LoginFailed
+}
+
+Guest --> UC_OpenLoginForm
+Guest --> UC_InputCredential
+Guest --> UC_SubmitLogin
+
+UC_SubmitLogin ..> UC_ValidateLogin : <<include>>
+UC_ValidateLogin ..> UC_ReturnToken : <<extend>>
+UC_ValidateLogin ..> UC_LoginFailed : <<extend>>
+
+note right of UC_SubmitLogin
+  POST /api/v1/auth/login
+end note
+@enduml

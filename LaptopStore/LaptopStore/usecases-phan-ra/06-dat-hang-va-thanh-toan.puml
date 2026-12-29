@@ -1,0 +1,39 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Khách hàng" as Customer
+actor "Cổng thanh toán VNPay" as VNPay
+
+rectangle "Use Case: Đặt hàng và thanh toán" {
+  usecase "Tạo đơn hàng" as UC_CreateOrder
+  usecase "Tạo yêu cầu thanh toán" as UC_CreatePayment
+  usecase "Thanh toán qua VNPay" as UC_PayVNPay
+  usecase "Kiểm tra trạng thái thanh toán" as UC_CheckPaymentStatus
+  usecase "Xác nhận đơn hàng" as UC_ConfirmOrder
+}
+
+Customer --> UC_CreateOrder
+Customer --> UC_CreatePayment
+Customer --> UC_PayVNPay
+Customer --> UC_CheckPaymentStatus
+
+VNPay --> UC_PayVNPay
+VNPay --> UC_CheckPaymentStatus
+
+UC_CreateOrder ..> UC_CreatePayment : <<include>>
+UC_CheckPaymentStatus ..> UC_ConfirmOrder : <<extend>>
+
+note right of UC_CreateOrder
+  POST /api/v1/order
+end note
+
+note right of UC_CreatePayment
+  POST /api/v1/payments/create
+end note
+
+note right of UC_CheckPaymentStatus
+  POST /api/v1/payments/check
+end note
+@enduml

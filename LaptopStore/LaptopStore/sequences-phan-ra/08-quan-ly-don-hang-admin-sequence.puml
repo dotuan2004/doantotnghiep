@@ -1,0 +1,47 @@
+@startuml
+title Sequence - Quản lý đơn hàng (Admin)
+
+actor "Quản trị viên" as Admin
+participant "Admin UI" as UI
+participant "OrderController" as OrderC
+participant "OrderService" as OrderS
+database "OrderRepository" as OrderRepo
+
+group Xem danh sách đơn hàng
+  Admin -> UI: Mở trang quản lý đơn hàng
+  UI -> OrderC: GET /api/v1/order/page
+  OrderC -> OrderS: getOrderPage(filter, pageable)
+  OrderS -> OrderRepo: queryOrders(filter, pageable)
+  OrderRepo --> OrderS: Page<Order>
+  OrderS --> OrderC: OrderPageResponse
+  OrderC --> UI: 200 OK + danh sách đơn hàng
+end
+
+group Xem chi tiết đơn hàng
+  Admin -> UI: Chọn đơn hàng cần xem
+  UI -> OrderC: GET /api/v1/order/page (lọc theo id/code)
+  OrderC -> OrderS: getOrderDetail(orderId)
+  OrderS -> OrderRepo: findById(orderId)
+  OrderRepo --> OrderS: Order / null
+  OrderS --> OrderC: OrderDetail / NotFound
+  OrderC --> UI: 200/404
+end
+
+group Cập nhật trạng thái đơn hàng
+  Admin -> UI: Chọn trạng thái mới
+  UI -> OrderC: PUT /api/v1/order/update/status/{orderId}
+  OrderC -> OrderS: updateOrderStatus(orderId, status)
+  OrderS -> OrderRepo: findById(orderId)
+  OrderRepo --> OrderS: Order
+
+  alt Trạng thái hợp lệ
+    OrderS -> OrderRepo: save(order with new status)
+    OrderRepo --> OrderS: Updated Order
+    OrderS --> OrderC: UpdateSuccess
+    OrderC --> UI: 200 OK
+  else Trạng thái không hợp lệ
+    OrderS --> OrderC: ValidationError
+    OrderC --> UI: 400 Bad Request
+  end
+end
+@enduml

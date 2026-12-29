@@ -1,0 +1,34 @@
+@startuml
+title Sequence - Thêm sản phẩm vào giỏ hàng
+
+actor "Khách hàng" as Customer
+participant "Web UI" as UI
+participant "CartItemController" as CartC
+participant "CartItemService" as CartS
+database "CartRepository" as CartRepo
+
+Customer -> UI: Chọn sản phẩm và số lượng
+Customer -> UI: Nhấn Thêm vào giỏ
+UI -> CartC: POST /api/v1/cart/insert
+CartC -> CartS: insertCartItem(request)
+CartS -> CartRepo: findByUserAndProductOption(...)
+CartRepo --> CartS: CartItem / null
+
+alt Đã tồn tại item
+  CartS -> CartRepo: updateQuantity(...)
+else Chưa tồn tại item
+  CartS -> CartRepo: save(new CartItem)
+end
+
+CartRepo --> CartS: Saved CartItem
+CartS --> CartC: CartResponse
+CartC --> UI: 200 OK
+
+UI -> CartC: GET /api/v1/cart/{idUser}
+CartC -> CartS: getCartByUser(idUser)
+CartS -> CartRepo: findAllByUserId(idUser)
+CartRepo --> CartS: List<CartItem>
+CartS --> CartC: CartDetail
+CartC --> UI: 200 OK + cart detail
+UI --> Customer: Hiển thị giỏ hàng mới nhất
+@enduml

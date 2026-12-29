@@ -1,0 +1,82 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Khách vãng lai" as Guest
+actor "Khách hàng" as Customer
+actor "Quản trị viên" as Admin
+
+actor "Cổng thanh toán\nVNPay" as VNPay
+
+Customer --|> Guest
+Admin --|> Customer
+
+rectangle "LaptopStore System" {
+  usecase "Đăng nhập" as UC_Login
+  usecase "Xem danh sách laptop" as UC_ListLaptop
+  usecase "Tìm kiếm và lọc sản phẩm" as UC_SearchFilter
+  usecase "Xem chi tiết sản phẩm" as UC_ProductDetail
+  usecase "Thêm sản phẩm vào giỏ hàng" as UC_AddToCart
+  usecase "Đặt hàng và thanh toán" as UC_OrderPayment
+  usecase "Quản lý sản phẩm" as UC_AdminProducts
+  usecase "Quản lý đơn hàng" as UC_AdminOrders
+}
+
+Guest --> UC_Login
+Guest --> UC_ListLaptop
+Guest --> UC_SearchFilter
+Guest --> UC_ProductDetail
+
+Customer --> UC_AddToCart
+Customer --> UC_OrderPayment
+
+Admin --> UC_AdminProducts
+Admin --> UC_AdminOrders
+
+VNPay --> UC_OrderPayment
+
+' Quan hệ Include/Extend
+UC_ListLaptop ..> UC_SearchFilter : <<include>>
+UC_OrderPayment ..> UC_AddToCart : <<include>>
+
+note right of UC_Login
+  /api/v1/auth/login
+end note
+
+note right of UC_ListLaptop
+  /api/v1/products/page
+end note
+
+note right of UC_SearchFilter
+  /api/v1/products/page?keyword=&brand=&category=&price...
+end note
+
+note right of UC_ProductDetail
+  /api/v1/products/detail/{productOptionId}
+end note
+
+note right of UC_AddToCart
+  /api/v1/cart/insert
+end note
+
+note right of UC_OrderPayment
+  /api/v1/order
+  /api/v1/payments/create
+  /api/v1/payments/check
+end note
+
+note right of UC_AdminProducts
+  /api/v1/products/admin/all
+  /api/v1/products/admin/detail/{productId}
+  /api/v1/products/create
+  /api/v1/products/update/{productId}
+  /api/v1/products/delete/{productId}
+end note
+
+note right of UC_AdminOrders
+  /api/v1/order/page
+  /api/v1/order/update/status/{orderId}
+end note
+
+@enduml

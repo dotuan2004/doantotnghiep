@@ -1,0 +1,29 @@
+@startuml
+title Sequence - Đăng nhập
+
+actor "Khách vãng lai" as Guest
+participant "Web UI" as UI
+participant "AuthController" as AuthC
+participant "AuthService" as AuthS
+database "UserRepository" as UserRepo
+
+Guest -> UI: Mở form đăng nhập
+UI --> Guest: Hiển thị form
+
+Guest -> UI: Nhập username/password, nhấn Đăng nhập
+UI -> AuthC: POST /api/v1/auth/login
+AuthC -> AuthS: login(request)
+AuthS -> UserRepo: findByUsername(username)
+UserRepo --> AuthS: User / null
+
+alt Thông tin hợp lệ
+  AuthS -> AuthS: verifyPassword() + generateJwt()
+  AuthS --> AuthC: token + userInfo
+  AuthC --> UI: 200 OK + JWT
+  UI --> Guest: Đăng nhập thành công
+else Sai tài khoản hoặc mật khẩu
+  AuthS --> AuthC: LoginException
+  AuthC --> UI: 401 Unauthorized
+  UI --> Guest: Thông báo lỗi đăng nhập
+end
+@enduml

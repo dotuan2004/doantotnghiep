@@ -1,0 +1,22 @@
+@startuml
+title Sequence - Tìm kiếm và lọc sản phẩm
+
+actor "Khách vãng lai" as Guest
+participant "Web UI" as UI
+participant "ProductController" as ProductC
+participant "ProductService" as ProductS
+database "ProductRepository" as ProductRepo
+
+Guest -> UI: Nhập từ khóa + chọn bộ lọc
+UI -> ProductC: GET /api/v1/products/page?keyword=&brand=&category=&price...
+ProductC -> ProductS: searchAndFilter(params, pageable)
+ProductS -> ProductRepo: buildCriteriaAndQuery(params)
+ProductRepo --> ProductS: Page<Product>
+ProductS --> ProductC: SearchResult
+ProductC --> UI: 200 OK + danh sách đã lọc
+UI --> Guest: Hiển thị kết quả tìm kiếm
+
+alt Không có dữ liệu phù hợp
+  UI --> Guest: Danh sách rỗng
+end
+@enduml

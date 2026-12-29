@@ -1,0 +1,18 @@
+@startuml
+title Sequence - Xem danh sách laptop
+
+actor "Khách vãng lai" as Guest
+participant "Web UI" as UI
+participant "ProductController" as ProductC
+participant "ProductService" as ProductS
+database "ProductRepository" as ProductRepo
+
+Guest -> UI: Truy cập trang sản phẩm
+UI -> ProductC: GET /api/v1/products/page?page=0&size=...
+ProductC -> ProductS: getPage(filter, pageable)
+ProductS -> ProductRepo: queryProducts(filter, pageable)
+ProductRepo --> ProductS: Page<Product>
+ProductS --> ProductC: ProductPageResponse
+ProductC --> UI: 200 OK + danh sách sản phẩm
+UI --> Guest: Hiển thị danh sách laptop
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Khách hàng" as Customer
+
+rectangle "Use Case: Thêm sản phẩm vào giỏ hàng" {
+  usecase "Chọn phiên bản sản phẩm" as UC_SelectOption
+  usecase "Chọn số lượng" as UC_SelectQuantity
+  usecase "Thêm vào giỏ hàng" as UC_AddToCart
+  usecase "Cập nhật giỏ hàng" as UC_UpdateCart
+  usecase "Xem giỏ hàng" as UC_ViewCart
+}
+
+Customer --> UC_SelectOption
+Customer --> UC_SelectQuantity
+Customer --> UC_AddToCart
+Customer --> UC_ViewCart
+
+UC_AddToCart ..> UC_UpdateCart : <<include>>
+
+note right of UC_AddToCart
+  POST /api/v1/cart/insert
+end note
+
+note right of UC_ViewCart
+  GET /api/v1/cart/{idUser}
+end note
+@enduml

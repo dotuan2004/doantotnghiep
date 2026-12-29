@@ -1,0 +1,54 @@
+@startuml
+title Sequence - Quản lý sản phẩm (Admin)
+
+actor "Quản trị viên" as Admin
+participant "Admin UI" as UI
+participant "ProductController" as ProductC
+participant "ProductService" as ProductS
+database "ProductRepository" as ProductRepo
+
+group Xem danh sách sản phẩm
+  Admin -> UI: Mở màn hình quản lý sản phẩm
+  UI -> ProductC: GET /api/v1/products/admin/all
+  ProductC -> ProductS: getAllForAdmin()
+  ProductS -> ProductRepo: findAll(...)
+  ProductRepo --> ProductS: List<Product>
+  ProductS --> ProductC: ProductList
+  ProductC --> UI: 200 OK
+end
+
+group Xem chi tiết sản phẩm
+  Admin -> UI: Chọn sản phẩm
+  UI -> ProductC: GET /api/v1/products/admin/detail/{productId}
+  ProductC -> ProductS: getAdminDetail(productId)
+  ProductS -> ProductRepo: findById(productId)
+  ProductRepo --> ProductS: Product / null
+  ProductS --> ProductC: Detail or NotFound
+  ProductC --> UI: 200/404
+end
+
+group Tạo hoặc cập nhật sản phẩm
+  Admin -> UI: Nhập thông tin sản phẩm
+  alt Tạo mới
+    UI -> ProductC: POST /api/v1/products/create
+    ProductC -> ProductS: createProduct(request)
+    ProductS -> ProductRepo: save(product)
+  else Cập nhật
+    UI -> ProductC: PUT /api/v1/products/update/{productId}
+    ProductC -> ProductS: updateProduct(productId, request)
+    ProductS -> ProductRepo: save(updatedProduct)
+  end
+  ProductRepo --> ProductS: Saved Product
+  ProductS --> ProductC: ProductResponse
+  ProductC --> UI: 200/201
+end
+
+group Xóa sản phẩm
+  Admin -> UI: Xóa sản phẩm
+  UI -> ProductC: DELETE /api/v1/products/delete/{productId}
+  ProductC -> ProductS: deleteProduct(productId)
+  ProductS -> ProductRepo: deleteById(productId)
+  ProductS --> ProductC: deleteResult
+  ProductC --> UI: 200/204
+end
+@enduml

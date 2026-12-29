@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Khách vãng lai" as Guest
+
+rectangle "Use Case: Xem chi tiết sản phẩm" {
+  usecase "Chọn sản phẩm" as UC_SelectProduct
+  usecase "Lấy thông tin chi tiết" as UC_GetDetail
+  usecase "Hiển thị thông tin cấu hình" as UC_ShowSpec
+  usecase "Hiển thị giá và tồn kho" as UC_ShowPriceStock
+}
+
+Guest --> UC_SelectProduct
+Guest --> UC_GetDetail
+
+UC_GetDetail ..> UC_ShowSpec : <<include>>
+UC_GetDetail ..> UC_ShowPriceStock : <<include>>
+
+note right of UC_GetDetail
+  GET /api/v1/products/detail/{productOptionId}
+end note
+@enduml

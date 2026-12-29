@@ -1,0 +1,41 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Quản trị viên" as Admin
+
+rectangle "Use Case: Quản lý sản phẩm (Admin)" {
+  usecase "Xem danh sách sản phẩm" as UC_AdminListProducts
+  usecase "Xem chi tiết sản phẩm" as UC_AdminProductDetail
+  usecase "Tạo sản phẩm" as UC_AdminCreateProduct
+  usecase "Cập nhật sản phẩm" as UC_AdminUpdateProduct
+  usecase "Xóa sản phẩm" as UC_AdminDeleteProduct
+}
+
+Admin --> UC_AdminListProducts
+Admin --> UC_AdminProductDetail
+Admin --> UC_AdminCreateProduct
+Admin --> UC_AdminUpdateProduct
+Admin --> UC_AdminDeleteProduct
+
+note right of UC_AdminListProducts
+  GET /api/v1/products/admin/all
+end note
+
+note right of UC_AdminProductDetail
+  GET /api/v1/products/admin/detail/{productId}
+end note
+
+note right of UC_AdminCreateProduct
+  POST /api/v1/products/create
+end note
+
+note right of UC_AdminUpdateProduct
+  PUT /api/v1/products/update/{productId}
+end note
+
+note right of UC_AdminDeleteProduct
+  DELETE /api/v1/products/delete/{productId}
+end note
+@enduml

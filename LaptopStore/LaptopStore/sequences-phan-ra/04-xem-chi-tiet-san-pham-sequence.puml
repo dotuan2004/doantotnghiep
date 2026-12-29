@@ -1,0 +1,25 @@
+@startuml
+title Sequence - Xem chi tiết sản phẩm
+
+actor "Khách vãng lai" as Guest
+participant "Web UI" as UI
+participant "ProductController" as ProductC
+participant "ProductService" as ProductS
+database "ProductRepository" as ProductRepo
+
+Guest -> UI: Chọn một sản phẩm
+UI -> ProductC: GET /api/v1/products/detail/{productOptionId}
+ProductC -> ProductS: getDetail(productOptionId)
+ProductS -> ProductRepo: findDetailByOptionId(productOptionId)
+ProductRepo --> ProductS: ProductDetail / null
+
+alt Tìm thấy sản phẩm
+  ProductS --> ProductC: ProductDetailResponse
+  ProductC --> UI: 200 OK + chi tiết + giá + tồn kho
+  UI --> Guest: Hiển thị thông tin chi tiết
+else Không tìm thấy
+  ProductS --> ProductC: NotFoundException
+  ProductC --> UI: 404 Not Found
+  UI --> Guest: Thông báo không tồn tại
+end
+@enduml

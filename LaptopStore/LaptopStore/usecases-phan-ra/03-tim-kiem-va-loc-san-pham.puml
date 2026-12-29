@@ -1,0 +1,24 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Khách vãng lai" as Guest
+
+rectangle "Use Case: Tìm kiếm và lọc sản phẩm" {
+  usecase "Nhập từ khóa tìm kiếm" as UC_InputKeyword
+  usecase "Chọn bộ lọc hãng/danh mục/giá" as UC_SelectFilter
+  usecase "Gửi yêu cầu tìm kiếm" as UC_SubmitSearch
+  usecase "Trả danh sách đã lọc" as UC_ReturnFilteredProducts
+}
+
+Guest --> UC_InputKeyword
+Guest --> UC_SelectFilter
+Guest --> UC_SubmitSearch
+
+UC_SubmitSearch ..> UC_ReturnFilteredProducts : <<include>>
+
+note right of UC_SubmitSearch
+  GET /api/v1/products/page?keyword=&brand=&category=&price...
+end note
+@enduml

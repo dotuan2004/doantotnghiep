@@ -1,0 +1,53 @@
+@startuml
+title Sequence - Đặt hàng và thanh toán
+
+actor "Khách hàng" as Customer
+participant "Web UI" as UI
+participant "OrderController" as OrderC
+participant "OrderService" as OrderS
+participant "PaymentController" as PaymentC
+participant "PaymentService" as PaymentS
+participant "VNPay Gateway" as VNPay
+database "OrderRepository" as OrderRepo
+database "PaymentRepository" as PaymentRepo
+
+Customer -> UI: Xác nhận đặt hàng
+UI -> OrderC: POST /api/v1/order
+OrderC -> OrderS: createOrder(request)
+OrderS -> OrderRepo: save(order)
+OrderRepo --> OrderS: Order(id,status=PENDING_PAYMENT)
+OrderS --> OrderC: OrderResponse
+OrderC --> UI: 201 Created + orderId
+
+UI -> PaymentC: POST /api/v1/payments/create
+PaymentC -> PaymentS: createPayment(orderId, method=VNPay)
+PaymentS -> PaymentRepo: save(payment=PENDING)
+PaymentRepo --> PaymentS: Payment
+PaymentS -> VNPay: createPaymentUrl(amount, orderInfo)
+VNPay --> PaymentS: paymentUrl
+PaymentS --> PaymentC: paymentUrl
+PaymentC --> UI: 200 OK + paymentUrl
+UI --> Customer: Redirect VNPay
+
+Customer -> VNPay: Thực hiện thanh toán
+VNPay --> UI: Return callback data
+
+UI -> PaymentC: POST /api/v1/payments/check
+PaymentC -> PaymentS: checkPayment(txnRef)
+PaymentS -> VNPay: verifyTransaction(txnRef)
+VNPay --> PaymentS: result(success/fail)
+
+alt Thanh toán thành công
+  PaymentS -> PaymentRepo: updateStatus(PAID)
+  PaymentS -> OrderS: markOrderPaid(orderId)
+  OrderS -> OrderRepo: updateStatus(CONFIRMED)
+  PaymentS --> PaymentC: success
+  PaymentC --> UI: 200 OK
+  UI --> Customer: Xác nhận đơn hàng thành công
+else Thanh toán thất bại
+  PaymentS -> PaymentRepo: updateStatus(FAILED)
+  PaymentS --> PaymentC: failed
+  PaymentC --> UI: 400/402
+  UI --> Customer: Thông báo thanh toán thất bại
+end
+@enduml
